@@ -12268,6 +12268,8 @@ describe('Validators', () => {
         'bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg329o',
         'BC1P5D7RJQ7G6RDK2YHZKS9SMLAQTEDR4DEKQ08GE8ZTWAC72SFR9RUSXG3297',
         'TB1PZPELFFRDH9PTPAQNURWX30DLEWQV57RCXFEETP86HSSSK30P4CWS38TR9Y',
+        'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdr',
+        '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb',
       ],
     });
   });
