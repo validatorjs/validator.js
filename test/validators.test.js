@@ -5555,6 +5555,12 @@ describe('Validators', () => {
       () => validator.isHash('KYT0bf1c35032a71a14c2f719e5a14c1', 'toString'),
       /Invalid algorithm 'toString'/
     );
+    // test() calls the source in src/, which is what the coverage report measures
+    test({
+      validator: 'isHash',
+      args: ['sha0'],
+      error: ['KYT0bf1c35032a71a14c2f719e5a14c1'],
+    });
   });
 
   it('should not validate the algorithm name when validateAlgorithm is false', () => {
