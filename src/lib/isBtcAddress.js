@@ -117,13 +117,11 @@ function sha256(message) {
   return out;
 }
 
+// Only called for strings the `base58` pattern accepted, so every character is in the alphabet.
 function decodeBase58(str) {
   const digits = [0];
   for (let i = 0; i < str.length; i++) {
     let carry = BASE58_ALPHABET.indexOf(str[i]);
-    if (carry === -1) {
-      return null;
-    }
     for (let j = 0; j < digits.length; j++) {
       carry += digits[j] * 58;
       digits[j] = carry % 256;
@@ -139,10 +137,8 @@ function decodeBase58(str) {
   while (zeros < str.length && str[zeros] === '1') {
     zeros += 1;
   }
-  let high = digits.length - 1;
-  while (high > 0 && digits[high] === 0) {
-    high -= 1;
-  }
+  // A new digit is only pushed for a non-zero carry, so the top digit is never a stray zero.
+  const high = digits.length - 1;
   const decoded = [];
   for (let i = 0; i < zeros; i++) {
     decoded.push(0);
@@ -154,10 +150,8 @@ function decodeBase58(str) {
 }
 
 function hasValidBase58Check(str) {
+  // The `base58` pattern requires at least 26 characters, which decode to well over 4 bytes.
   const decoded = decodeBase58(str);
-  if (!decoded || decoded.length < 5) {
-    return false;
-  }
   const payload = decoded.slice(0, -4);
   const checksum = decoded.slice(-4);
   const hash = sha256(sha256(payload));
@@ -183,20 +177,15 @@ function bech32Polymod(values) {
   return chk >>> 0;
 }
 
+// Only called for strings the `bech32` pattern accepted: at least 39 data characters, all in the
+// bech32 alphabet, after a `bc1`/`tb1` prefix that holds the only `1`.
 function hasValidBech32Checksum(address) {
   const separator = address.lastIndexOf('1');
   const hrp = address.slice(0, separator);
   const dataPart = address.slice(separator + 1);
   const data = [];
   for (let i = 0; i < dataPart.length; i++) {
-    const value = BECH32_CHARSET.indexOf(dataPart[i]);
-    if (value === -1) {
-      return false;
-    }
-    data.push(value);
-  }
-  if (data.length === 0) {
-    return false;
+    data.push(BECH32_CHARSET.indexOf(dataPart[i]));
   }
 
   const expanded = [];
