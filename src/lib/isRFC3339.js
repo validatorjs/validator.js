@@ -21,7 +21,23 @@ const fullTime = new RegExp(`${partialTime.source}${timeOffset.source}`);
 
 const rfc3339 = new RegExp(`^${fullDate.source}[ tT]${fullTime.source}$`);
 
+// A leap second (seconds = 60) can only occur at 23:59:60 UTC.
+const leapSecondTime = /[ tT]([01][0-9]|2[0-3]):([0-5][0-9]):60(?:\.[0-9]+)?(?:([zZ])|([-+])([01][0-9]|2[0-3]):([0-5][0-9]))$/;
+
 export default function isRFC3339(str) {
   assertString(str);
-  return rfc3339.test(str);
+  if (!rfc3339.test(str)) return false;
+
+  const leapSecond = leapSecondTime.exec(str);
+  if (!leapSecond) return true;
+
+  const [, hour, minute, , sign, offsetHour, offsetMinute] = leapSecond;
+  let offset = 0;
+  if (sign) {
+    offset = (sign === '+' ? 1 : -1) * ((Number(offsetHour) * 60) + Number(offsetMinute));
+  }
+  const localMinutes = (Number(hour) * 60) + Number(minute);
+  const utcMinutes = localMinutes - offset;
+  const minuteOfDayUtc = (((utcMinutes % 1440) + 1440) % 1440);
+  return minuteOfDayUtc === ((23 * 60) + 59);
 }
