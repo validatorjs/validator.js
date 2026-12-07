@@ -11242,7 +11242,25 @@ describe('Validators', () => {
       ],
       args: ['any', { strictMode: true }],
     });
-
+    test({
+      validator: 'isMobilePhone',
+      args: ['md-MD'],
+      valid: [
+        '+37369123456',
+        '37369123456',
+        '069123456',
+        '69123456',
+        '+37378123456',
+        '079123456',
+      ],
+      invalid: [
+        '+37322123456', // Landline prefix (Chișinău 22), not mobile
+        '+3736912345',  // Too short (7 digits after prefix)
+        '+373691234567',// Too long (9 digits after prefix)
+        '059123456',    // Invalid mobile prefix
+        'abc',
+      ],
+    });
     // falsey locale defaults to 'any'
     test({
       validator: 'isMobilePhone',
