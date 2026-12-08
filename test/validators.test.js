@@ -14078,9 +14078,20 @@ describe('Validators', () => {
       args: ['it-IT'],
       valid: [
         'DMLPRY77D15H501F',
-        'AXXFAXTTD41H501D'],
+        'AXXFAXTTD41H501M',
+        // omocodia: the check character is calculated on the substituted code
+        'DMLPRYT7D15H501C',
+        'DMLPRY77DM5H501Q',
+        'DMLPRY77D15HR01A',
+        'DMLPRY77D15H50MX',
+        'DMLPRYTTDMRHRLMS',
+        'dmlpry77d15h50mx'],
       invalid: [
         'DML PRY/77D15H501-F',
+        // check character calculated on the digits the letters replace
+        'AXXFAXTTD41H501D',
+        'DMLPRY77D15H50MF',
+        'DMLPRYTTDMRHRLMF',
         'DMLPRY77D15H501',
         'DMLPRY77D15H501FF',
         'AAPPRY77D15H501F',

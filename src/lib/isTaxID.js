@@ -659,6 +659,10 @@ function itItCheck(tin) {
   if (!itItNameCheck(chars.slice(0, 3))) { return false; }
   if (!itItNameCheck(chars.slice(3, 6))) { return false; }
 
+  // Keep the characters as written: with omocodia the check character is
+  // recalculated on the substituted code, not on the original digits
+  const written = chars.slice();
+
   // Convert letters in number spaces back to numbers if any
   const number_locations = [6, 7, 9, 10, 12, 13, 14];
   const number_replace = {
@@ -705,10 +709,10 @@ function itItCheck(tin) {
 
   // Calculate check character by adding up even and odd characters as numbers
   let checksum = 0;
-  for (let i = 1; i < chars.length - 1; i += 2) {
-    let char_to_int = parseInt(chars[i], 10);
+  for (let i = 1; i < written.length - 1; i += 2) {
+    let char_to_int = parseInt(written[i], 10);
     if (isNaN(char_to_int)) {
-      char_to_int = chars[i].charCodeAt(0) - 65;
+      char_to_int = written[i].charCodeAt(0) - 65;
     }
     checksum += char_to_int;
   }
@@ -743,12 +747,12 @@ function itItCheck(tin) {
     0: 1,
     1: 0,
   };
-  for (let i = 0; i < chars.length - 1; i += 2) {
+  for (let i = 0; i < written.length - 1; i += 2) {
     let char_to_int = 0;
-    if (chars[i] in odd_convert) {
-      char_to_int = odd_convert[chars[i]];
+    if (written[i] in odd_convert) {
+      char_to_int = odd_convert[written[i]];
     } else {
-      let multiplier = parseInt(chars[i], 10);
+      let multiplier = parseInt(written[i], 10);
       char_to_int = (2 * multiplier) + 1;
       if (multiplier > 4) {
         char_to_int += 2;
@@ -757,7 +761,7 @@ function itItCheck(tin) {
     checksum += char_to_int;
   }
 
-  if (String.fromCharCode(65 + (checksum % 26)) !== chars[15]) { return false; }
+  if (String.fromCharCode(65 + (checksum % 26)) !== written[15]) { return false; }
   return true;
 }
 
