@@ -17,6 +17,24 @@ const AU = (str) => {
   return (total !== 0 && total % 89 === 0);
 };
 
+const ES = (str) => {
+  if (/^(ES)?(?:[ABEH]\d{8}|[NPQRSW]\d{7}[A-J]|[CDFGJUV]\d{7}[0-9A-J])$/.test(str)) {
+    return true;
+  }
+
+  // Individuals use their DNI (8 digits) or, for foreign residents, their NIE
+  // (X, Y or Z and 7 digits), followed by a check letter.
+  const match = str.match(/^(?:ES)?([XYZ]?)(\d{7,8})([A-Z])$/);
+  if (!match || match[1].length + match[2].length !== 8) {
+    return false;
+  }
+
+  const prefix = match[1] ? 'XYZ'.indexOf(match[1]) : '';
+  const number = parseInt(`${prefix}${match[2]}`, 10);
+
+  return 'TRWAGMYFPDXBNJZSQVHLCKE'.charAt(number % 23) === match[3];
+};
+
 const CH = (str) => {
   // @see {@link https://www.ech.ch/de/ech/ech-0097/5.2.0}
   const hasValidCheckNumber = (digits) => {
@@ -76,7 +94,7 @@ export const vatMatchers = {
   RO: str => /^(RO)?\d{2,10}$/.test(str),
   SK: str => /^(SK)?\d{10}$/.test(str),
   SI: str => /^(SI)?\d{8}$/.test(str),
-  ES: str => /^(ES)?(?:[ABEH]\d{8}|[NPQRSW]\d{7}[A-J]|[CDFGJUV]\d{7}[0-9A-J])$/.test(str),
+  ES,
   SE: str => /^(SE)?\d{12}$/.test(str),
 
   /**
