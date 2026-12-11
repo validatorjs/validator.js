@@ -111,7 +111,7 @@ export const vatMatchers = {
    */
   AR: str => /^(AR)?\d{11}$/.test(str),
   BO: str => /^(BO)?\d{7}$/.test(str),
-  BR: str => /^(BR)?((\d{2}.\d{3}.\d{3}\/\d{4}-\d{2})|(\d{3}.\d{3}.\d{3}-\d{2}))$/.test(str),
+  BR: str => /^(BR)?(([\dA-Z]{2}.[\dA-Z]{3}.[\dA-Z]{3}\/[\dA-Z]{4}-\d{2})|(\d{3}.\d{3}.\d{3}-\d{2}))$/.test(str),
   CL: str => /^(CL)?\d{8}-\d{1}$/.test(str),
   CO: str => /^(CO)?\d{10}$/.test(str),
   CR: str => /^(CR)?\d{9,12}$/.test(str),
