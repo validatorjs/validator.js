@@ -4310,6 +4310,20 @@ describe('Validators', () => {
 
     test({
       validator: 'isDecimal',
+      args: [{ decimal_digits: '0,2' }],
+      valid: ['0', '1.', '.5', '-1.25'],
+      invalid: ['.', '+.', '-.', '1.234'],
+    });
+
+    test({
+      validator: 'isDecimal',
+      args: [{ locale: 'fr-FR', decimal_digits: '0,2', force_decimal: true }],
+      valid: ['1,', ',5', '-1,25'],
+      invalid: [',', '+,', '-,', '1'],
+    });
+
+    test({
+      validator: 'isDecimal',
       args: [{ decimal_digits: '2,3' }],
       valid: [
         '123',
