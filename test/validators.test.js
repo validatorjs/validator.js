@@ -6208,6 +6208,8 @@ describe('Validators', () => {
     test({
       validator: 'isIBAN',
       valid: [
+        'HN88CABF00000000000250005469',
+        'HN88 CABF 0000 0000 0002 5000 5469',
         'SC52BAHL01031234567890123456USD',
         'LC14BOSL123456789012345678901234',
         'MT31MALT01100000000000000000123',
@@ -6239,6 +6241,12 @@ describe('Validators', () => {
         'IR576406610070915600106898',
       ],
       invalid: [
+        'HN89CABF00000000000250005469',
+        // Valid checksums, but invalid Honduran bank code, account or length.
+        'HN75CA1F00000000000250005469',
+        'HN82CABF0000000000025000546A',
+        'HN67CABF0000000000025000546',
+        'HN56CABF000000000002500054690',
         'XX22YYY1234567890123',
         'FR14 2004 1010 0505 0001 3',
         'FR7630006000011234567890189@',
