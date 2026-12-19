@@ -8157,6 +8157,12 @@ describe('Validators', () => {
           '+248849229754',
           '881123456',
           '+258881123456',
+          // 89 is reserved (GMPCS), not a mobile prefix
+          '891234567',
+          '+258891234567',
+          // the 880 prefix still needs a full 9-digit national number
+          '88012345',
+          '+2588801234567',
           '158849229754',
           '249229754',
           '819229754',
