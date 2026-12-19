@@ -10644,6 +10644,9 @@ describe('Validators', () => {
           '+29041234',
           '+29071234',
           '+29081234',
+          // 9XXXX is reserved for future services, not mobile
+          '+29091234',
+          '91234',
           'NotANumber',
         ],
       },
