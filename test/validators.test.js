@@ -173,6 +173,7 @@ describe('Validators', () => {
         '"\\"quotes\\""<jh@gmail.com>',
         '"name;"<jh@gmail.com>',
         '"name;" <jh@gmail.com>',
+        '"a<b"@example.com',
       ],
       invalid: [
         'invalidemail@',
@@ -187,6 +188,10 @@ describe('Validators', () => {
         'Some Name <foo@bar.co.uk.>',
         'Some Name foo@bar.co.uk.>',
         'Some Name <foo@bar.co.uk.',
+        'Some Name foo@bar.com>',
+        'Some Name <foo@bar.com',
+        '"Some Name" <foo@bar.com',
+        'Some Name <foo@bar.com>>',
         'Some Name < foo@bar.co.uk >',
         'Name foo@bar.co.uk',
         'Some Name <some..name@gmail.com>',
@@ -242,6 +247,11 @@ describe('Validators', () => {
         'Some Name <foo@bar.co.uk.>',
         'Some Name foo@bar.co.uk.>',
         'Some Name <foo@bar.co.uk.',
+        'Some Name foo@bar.com>',
+        'Some Name <foo@bar.com',
+        '"Some Name" <foo@bar.com',
+        'Some Name <foo@bar.com>>',
+        '"a<b"@example.com',
         'Some Name < foo@bar.co.uk >',
         'Name foo@bar.co.uk',
       ],
@@ -16225,6 +16235,17 @@ describe('Validators', () => {
         'mailto:somename',
         'mailto:info@mail.com?subject=something&body=something else&cc=something@mail.com&bcc=hello@mail.com,another@mail.com&',
         'mailto:?subject=something&body=something else&cc=something@mail.com&bcc=hello@mail.com,another@mail.com&',
+      ],
+    });
+    test({
+      validator: 'isMailtoURI',
+      args: [{ allow_display_name: true }],
+      valid: [
+        'mailto:Some Name <foo@bar.com>',
+        'mailto:"a<b"@example.com',
+      ],
+      invalid: [
+        'mailto:Some Name <foo@bar.com',
       ],
     });
   });

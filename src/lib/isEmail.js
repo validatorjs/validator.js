@@ -66,13 +66,13 @@ export default function isEmail(str, options) {
   options = merge(options, default_email_options);
 
   if (options.require_display_name || options.allow_display_name) {
-    const display_email = str.match(splitNameAddress);
+    const display_email = str.endsWith('>') && str.match(splitNameAddress);
     if (display_email) {
       let display_name = display_email[1];
 
       // Remove display name and angle brackets to get email address
       // Can be done in the regex but will introduce a ReDOS (See  #1597 for more info)
-      str = str.replace(display_name, '').replace(/(^<|>$)/g, '');
+      str = str.slice(display_name.length + 1, -1);
 
       // sometimes need to trim the last space to get the display name
       // because there may be a space between display name and email address
