@@ -38,6 +38,8 @@ export default function isDate(input, options) {
       input.split(dateDelimiter),
       options.format.toLowerCase().split(formatDelimiter)
     );
+    if (dateAndFormat.length !== 3) return false;
+
     const dateObj = {};
 
     for (const [dateWord, formatWord] of dateAndFormat) {

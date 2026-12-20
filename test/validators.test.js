@@ -14671,6 +14671,21 @@ describe('Validators', () => {
         'abc.04.05.2024',
       ],
     });
+    test({
+      validator: 'isDate',
+      args: [{ format: 'DD.MM.YYYY', delimiters: ['.'] }],
+      valid: ['29.02.2024'],
+    });
+    test({
+      validator: 'isDate',
+      args: [{ format: 'DD.MM.YYYY' }],
+      invalid: ['29.02.2024'],
+    });
+    test({
+      validator: 'isDate',
+      args: [{ format: 'YYYY/MM-DD', strictMode: true }],
+      invalid: ['2024/02-29'],
+    });
     // emulating Pacific time zone offset & time
     // which could potentially result in UTC conversion issues
     timezone_mock.register('US/Pacific');
