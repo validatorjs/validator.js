@@ -112,6 +112,8 @@ describe('Validators', () => {
       validator: 'isEmail',
       args: [{ allow_utf8_local_part: false }],
       valid: [
+        'user@bücher.de',
+        'user@xn--bcher-kva.de',
         'foo@bar.com',
         'x@x.au',
         'foo@bar.com.au',
