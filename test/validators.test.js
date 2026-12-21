@@ -1332,6 +1332,22 @@ describe('Validators', () => {
       ],
     });
   });
+  it('should reject FQDNs longer than 253 characters unless ignore_max_length is set', () => {
+    const label = 'a'.repeat(63);
+    const tooLong = [label, label, label, label, 'com'].join('.');
+    const maxLength = [label, label, label, 'a'.repeat(57), 'com'].join('.');
+    test({
+      validator: 'isFQDN',
+      valid: [maxLength],
+      invalid: [tooLong],
+    });
+    test({
+      validator: 'isFQDN',
+      args: [{ ignore_max_length: true }],
+      valid: [tooLong],
+    });
+  });
+
   it('should validate FQDN with trailing dot option', () => {
     test({
       validator: 'isFQDN',
