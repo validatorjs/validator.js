@@ -7333,6 +7333,31 @@ describe('Validators', () => {
     });
   });
 
+  it('should validate GSM 7-bit text', () => {
+    test({
+      validator: 'isGSM7',
+      valid: [
+        'Your balance is €12.50',
+        '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ',
+        ' !"#¤%&\'()*+,-./0123456789:;<=>?',
+        '¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§',
+        '¿abcdefghijklmnopqrstuvwxyzäöñüà',
+        '\f^{}\\[~]|€',
+      ],
+      invalid: [
+        '',
+        'back`tick',
+        'a\tb',
+        '\x1b',
+        'a\u00a0b',
+        'café ☕',
+        'γειά',
+        'e\u0301',
+      ],
+      error: [null, 123],
+    });
+  });
+
   it('should validate full-width strings', () => {
     test({
       validator: 'isFullWidth',

@@ -30,6 +30,7 @@ import isUppercase from './lib/isUppercase';
 import isIMEI from './lib/isIMEI';
 
 import isAscii from './lib/isAscii';
+import isGSM7 from './lib/isGSM7';
 import isFullWidth from './lib/isFullWidth';
 import isHalfWidth from './lib/isHalfWidth';
 import isVariableWidth from './lib/isVariableWidth';
@@ -163,6 +164,7 @@ const validator = {
   isLowercase,
   isUppercase,
   isAscii,
+  isGSM7,
   isFullWidth,
   isHalfWidth,
   isVariableWidth,
