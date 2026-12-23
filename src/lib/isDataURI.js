@@ -34,13 +34,16 @@ export default function isDataURI(str) {
     if (data.length !== 1) {
       return false;
     }
-    let payload = data[0].replace(/\s/g, '');
+    let payload;
     try {
-      payload = decodeURIComponent(payload);
+      payload = decodeURIComponent(data[0]).replace(/\s/g, '');
     } catch (e) {
       return false;
     }
-    return isBase64(payload);
+    if (payload.length % 4 === 0) {
+      payload = payload.replace(/={1,2}$/, '');
+    }
+    return payload.length % 4 !== 1 && isBase64(payload, { padding: false });
   }
   for (let i = 0; i < data.length; i++) {
     if (!validData.test(data[i])) {
