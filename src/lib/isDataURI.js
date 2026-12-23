@@ -1,4 +1,5 @@
 import assertString from './util/assertString';
+import isBase64 from './isBase64';
 
 const validMediaType = /^[a-z]+\/[a-z0-9\-\+\._]+$/i;
 
@@ -21,13 +22,28 @@ export default function isDataURI(str) {
   if (mediaType !== '' && !validMediaType.test(mediaType)) {
     return false;
   }
+  let base64 = false;
   for (let i = 0; i < attributes.length; i++) {
-    if (
-      !(i === attributes.length - 1 && attributes[i].toLowerCase() === 'base64') &&
-      !validAttribute.test(attributes[i])
-    ) {
+    if (i === attributes.length - 1 && attributes[i].toLowerCase() === 'base64') {
+      base64 = true;
+    } else if (!validAttribute.test(attributes[i])) {
       return false;
     }
+  }
+  if (base64) {
+    if (data.length !== 1) {
+      return false;
+    }
+    let payload;
+    try {
+      payload = decodeURIComponent(data[0]).replace(/\s/g, '');
+    } catch (e) {
+      return false;
+    }
+    if (payload.length % 4 === 0) {
+      payload = payload.replace(/={1,2}$/, '');
+    }
+    return payload.length % 4 !== 1 && isBase64(payload, { padding: false });
   }
   for (let i = 0; i < data.length; i++) {
     if (!validData.test(data[i])) {
