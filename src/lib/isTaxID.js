@@ -1156,7 +1156,7 @@ function svSeCheck(tin) {
     if (!isDate(date, 'YY/MM/DD')) { return false; }
   } else if (!isDate(date, 'YYYY/MM/DD')) { return false; }
 
-  return algorithms.luhnCheck(tin.replace(/\W/, ''));
+  return algorithms.luhnCheck(tin_copy.replace(/\W/, ''));
 }
 
 /**
