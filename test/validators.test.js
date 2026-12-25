@@ -2204,6 +2204,30 @@ describe('Validators', () => {
     });
   });
 
+  it('should validate Burmese alpha strings', () => {
+    test({
+      validator: 'isAlpha',
+      args: ['my-MM'],
+      valid: [
+        'မြန်မာစာ',
+        'မင်္ဂလာပါ',
+        'သင်္ချာ',
+        'ဿ',
+      ],
+      invalid: [
+        'မြန်မာ၁',
+        'စာ2',
+        '၁၂၃',
+        'abc',
+        'မြန် မာ',
+        'စာ။',
+        'က၊',
+        'ာ',
+        '',
+      ],
+    });
+  });
+
   it('should validate Sinhala alpha strings', () => {
     test({
       validator: 'isAlpha',
@@ -2905,6 +2929,29 @@ describe('Validators', () => {
         '2022!',
         '2019 코로나시작',
         '1.로렘입숨',
+      ],
+    });
+  });
+
+  it('should validate Burmese alphanumeric strings', () => {
+    test({
+      validator: 'isAlphanumeric',
+      args: ['my-MM'],
+      valid: [
+        'မြန်မာစာ',
+        'အခန်း၁၂',
+        'စာအုပ်42',
+        '၀၁၂၃၄၅၆၇၈၉',
+        '0123456789',
+      ],
+      invalid: [
+        'ABC၁',
+        'စာ ၂',
+        'အခန်း-၁',
+        'စာ။',
+        '၁၊၂',
+        '၃ာ',
+        '',
       ],
     });
   });
