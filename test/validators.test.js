@@ -12694,6 +12694,21 @@ describe('Validators', () => {
     });
   });
 
+  it('should match whole Unicode code points in isWhitelisted', () => {
+    test({
+      validator: 'isWhitelisted',
+      args: ['a🐱🥑'],
+      valid: ['', '🐱a🥑', '🥑🥑'],
+      invalid: ['🕑', 'a🕑', '\uD83D', '\uDD51'],
+    });
+    test({
+      validator: 'isWhitelisted',
+      args: [['🐱', '🥑']],
+      valid: ['🐱🥑'],
+      invalid: ['🕑'],
+    });
+  });
+
   it('should error on non-string input', () => {
     test({
       validator: 'isEmpty',
