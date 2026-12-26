@@ -2,6 +2,13 @@ import { describe } from 'mocha';
 import test from '../testFunctions';
 
 describe('isBefore', () => {
+  it('should preserve milliseconds when comparing against now', () => {
+    test({
+      validator: 'isBefore',
+      valid: [new Date(Date.now() - 1).toISOString()],
+    });
+  });
+
   describe('should validate dates a given end date', () => {
     describe('new syntax', () => {
       test({

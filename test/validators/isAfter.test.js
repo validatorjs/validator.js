@@ -1,6 +1,13 @@
 import test from '../testFunctions';
 
 describe('isAfter', () => {
+  it('should preserve milliseconds when comparing against now', () => {
+    test({
+      validator: 'isAfter',
+      invalid: [new Date(Date.now() - 1).toISOString()],
+    });
+  });
+
   it('should validate dates against a start date', () => {
     test({
       validator: 'isAfter',
