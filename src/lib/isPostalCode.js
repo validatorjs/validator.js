@@ -5,6 +5,7 @@ const threeDigit = /^\d{3}$/;
 const fourDigit = /^\d{4}$/;
 const fiveDigit = /^\d{5}$/;
 const sixDigit = /^\d{6}$/;
+const sevenDigit = /^\d{7}$/;
 
 const patterns = {
   AD: /^AD\d{3}$/,
@@ -28,6 +29,7 @@ const patterns = {
   DO: fiveDigit,
   DZ: fiveDigit,
   EE: fiveDigit,
+  EG: sevenDigit,
   ES: /^(5[0-2]{1}|[0-4]{1}\d{1})\d{3}$/,
   FI: fiveDigit,
   FR: /^(?:(?:0[1-9]|[1-8]\d|9[0-5])\d{3}|97[1-46]\d{2})$/,
