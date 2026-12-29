@@ -5703,6 +5703,9 @@ describe('Validators', () => {
         'en-US-u-islamcal',
         'zh-CN-a-myext-x-private',
         'en-a-myext-b-another',
+        'en-a-myext-b-myext',
+        'sl-rozaj-x-rozaj',
+        'x-a-a',
       ],
       invalid: [
         'lo_POP',
@@ -5710,6 +5713,10 @@ describe('Validators', () => {
         '12_DD',
         'de-419-DE',
         'a-DE',
+        'sl-rozaj-biske-ROZAJ',
+        'de_CH_1901_1901',
+        'en-a-myext-b-another-A-third',
+        'en-0-abc-0-def',
       ],
     });
   });

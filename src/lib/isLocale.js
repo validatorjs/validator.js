@@ -104,8 +104,27 @@ const langtag = `${language}(${delimiter}${script})?(${delimiter}${region})?(${d
   https://www.rfc-editor.org/rfc/rfc5646.html
  */
 const languageTagRegex = new RegExp(`(^${privateuse}$)|(^${grandfathered}$)|(^${langtag}$)`);
+const variantRegex = new RegExp(`^${variant}$`);
 
 export default function isLocale(str) {
   assertString(str);
-  return languageTagRegex.test(str);
+  if (!languageTagRegex.test(str)) return false;
+
+  // RFC 5646 section 2.2.9 requires unique variants and extension singletons.
+  const subtags = str.toLowerCase().split(/[-_]/);
+  if (subtags[0] === 'x') return true;
+
+  const seen = new Set();
+  let inExtension = false;
+  for (let i = 1; i < subtags.length; i++) {
+    const subtag = subtags[i];
+    if (subtag === 'x') break;
+    const isSingleton = subtag.length === 1;
+    if (isSingleton || (!inExtension && variantRegex.test(subtag))) {
+      if (seen.has(subtag)) return false;
+      seen.add(subtag);
+      if (isSingleton) inExtension = true;
+    }
+  }
+  return true;
 }
