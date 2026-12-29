@@ -32,7 +32,7 @@ const mimeTypeSimple = /^(application|audio|font|image|message|model|multipart|t
 const mimeTypeText = /^text\/[a-zA-Z0-9\.\-\+]{1,100};\s?charset=("[a-zA-Z0-9\.\-\+\s]{1,70}"|[a-zA-Z0-9\.\-\+]{1,70})(\s?\([a-zA-Z0-9\.\-\+\s]{1,20}\))?$/i; // eslint-disable-line max-len
 
 // Handle "boundary" in "multipart/*"
-const mimeTypeMultipart = /^multipart\/[a-zA-Z0-9\.\-\+]{1,100}(;\s?(boundary|charset)=("[a-zA-Z0-9\.\-\+\s]{1,70}"|[a-zA-Z0-9\.\-\+]{1,70})(\s?\([a-zA-Z0-9\.\-\+\s]{1,20}\))?){0,2}$/i; // eslint-disable-line max-len
+const mimeTypeMultipart = /^multipart\/[a-zA-Z0-9\.\-\+]{1,100}(;\s?(boundary=("[a-zA-Z0-9\.\-\+ ]{0,69}[a-zA-Z0-9\.\-\+]"|[a-zA-Z0-9\.\-\+]{1,70})|charset=("[a-zA-Z0-9\.\-\+\s]{1,70}"|[a-zA-Z0-9\.\-\+]{1,70}))(\s?\([a-zA-Z0-9\.\-\+\s]{1,20}\))?){0,2}$/i; // eslint-disable-line max-len
 
 export default function isMimeType(str) {
   assertString(str);

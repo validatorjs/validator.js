@@ -13563,6 +13563,7 @@ describe('Validators', () => {
         'multipart/form-data; boundary=something; charset="utf-8"',
         'multipart/form-data; boundary="something"; charset=utf-8',
         'multipart/form-data; boundary="something"; charset="utf-8"',
+        'multipart/form-data; boundary="a b"',
         'text/css',
         'text/plain; charset=utf8',
         'Text/HTML;Charset="utf-8"',
@@ -13593,6 +13594,9 @@ describe('Validators', () => {
         'multipart/form-data; boundary=',
         'multipart/form-data; boundary=""',
         'multipart/form-data; charset=',
+        'multipart/form-data; boundary=" "',
+        'multipart/form-data; boundary="a "',
+        'multipart/form-data; boundary="a\tb"',
       ],
     });
   });
