@@ -58,7 +58,7 @@ export default function isURL(url, options) {
   if (!url || /[\s<>]/.test(url)) {
     return false;
   }
-  if (url.indexOf('mailto:') === 0) {
+  if (/^mailto:/i.test(url)) {
     return false;
   }
   options = merge(options, default_url_options);
