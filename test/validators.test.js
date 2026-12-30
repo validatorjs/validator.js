@@ -73,6 +73,7 @@ describe('Validators', () => {
         '"foobar@gmail.com',
         '"foo"bar@gmail.com',
         'foo"bar"@gmail.com',
+        '"@example.com',
       ],
     });
   });
@@ -135,6 +136,7 @@ describe('Validators', () => {
         'z@co.c',
         'tüst@invalid.com',
         'nbsp test@test.com',
+        '"@example.com',
       ],
     });
   });
@@ -198,6 +200,7 @@ describe('Validators', () => {
         'name;<jh@gmail.com>',
         '    <jh@gmail.com>',
         '"    "<jh@gmail.com>',
+        'Some Name <"@example.com>',
       ],
     });
   });
