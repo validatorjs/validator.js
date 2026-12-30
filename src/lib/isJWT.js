@@ -7,7 +7,10 @@ export default function isJWT(str) {
   const dotSplit = str.split('.');
   const len = dotSplit.length;
 
-  if (len !== 3) {
+  // The header and payload segments must not be empty: isBase64('')
+  // is true, so without this check '..' would be accepted as a JWT.
+  // The signature segment may be empty (unsecured JWTs, alg "none").
+  if (len !== 3 || !dotSplit[0] || !dotSplit[1]) {
     return false;
   }
 
