@@ -1,5 +1,5 @@
 import assert from 'assert';
-import validator from '../index';
+import validator from '../src/index';
 
 describe('isIdentityCard EG current-year birth dates', () => {
   const RealDate = Date;
