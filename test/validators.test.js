@@ -4628,6 +4628,59 @@ describe('Validators', () => {
         '111987234i',
       ],
     });
+    // Integers above 2^53 cannot be represented exactly as a Number, so
+    // bound checks must not convert the string to a Number first.
+    test({
+      validator: 'isInt',
+      args: [{
+        max: 9007199254740992, // 2^53
+      }],
+      valid: [
+        '9007199254740992',
+        '15',
+      ],
+      invalid: [
+        '9007199254740993', // 2^53 + 1
+        '1000000000000000000001',
+      ],
+    });
+    test({
+      validator: 'isInt',
+      args: [{
+        min: -9007199254740992, // -(2^53)
+      }],
+      valid: [
+        '-9007199254740992',
+        '15',
+      ],
+      invalid: [
+        '-9007199254740993', // -(2^53 + 1)
+      ],
+    });
+    test({
+      validator: 'isInt',
+      args: [{
+        gt: 9007199254740992, // 2^53
+      }],
+      valid: [
+        '9007199254740993', // 2^53 + 1
+      ],
+      invalid: [
+        '9007199254740992',
+      ],
+    });
+    test({
+      validator: 'isInt',
+      args: [{
+        lt: -9007199254740992, // -(2^53)
+      }],
+      valid: [
+        '-9007199254740993', // -(2^53 + 1)
+      ],
+      invalid: [
+        '-9007199254740992',
+      ],
+    });
   });
 
   it('should validate floats', () => {
