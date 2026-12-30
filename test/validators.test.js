@@ -11287,6 +11287,15 @@ describe('Validators', () => {
     });
   });
 
+  it('should only accept ungrouped currency when the thousands separator is empty', () => {
+    test({
+      validator: 'isCurrency',
+      args: [{ thousands_separator: '' }],
+      valid: ['1000', '$12345.67'],
+      invalid: ['1,000', '1\\ddd', '$12\\ddd.67'],
+    });
+  });
+
   it('should validate currency', () => {
     // -$##,###.## (en-US, en-CA, en-AU, en-NZ, en-HK)
     test({
