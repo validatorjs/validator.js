@@ -424,6 +424,54 @@ const validators = {
     // validate the data structure
     return CNIC.test(sanitized);
   },
+  EG: (str) => {
+    // Egyptian National Identity Number is 14 digits: century (2 = 1900s,
+    // 3 = 2000s), birth date (YYMMDD), governorate of birth code, a
+    // four-digit serial, and a final check digit. The check-digit
+    // algorithm is not officially published, so it is not validated here;
+    // this is a structural check only, like 'ar-LY' and 'ar-TN' above.
+    if (!/^[23]\d{13}$/.test(str)) {
+      return false;
+    }
+
+    // 27 governorates, plus 88 for births registered outside Egypt.
+    // Codes 05-10, 20 and 30 are not assigned.
+    const governorateCodes = [
+      '01', '02', '03', '04',
+      '11', '12', '13', '14', '15', '16', '17', '18', '19',
+      '21', '22', '23', '24', '25', '26', '27', '28', '29',
+      '31', '32', '33', '34', '35',
+      '88',
+    ];
+
+    if (!includes(governorateCodes, str.slice(7, 9))) {
+      return false;
+    }
+
+    const year = (str[0] === '2' ? 1900 : 2000) + parseInt(str.slice(1, 3), 10);
+    const month = parseInt(str.slice(3, 5), 10);
+    const day = parseInt(str.slice(5, 7), 10);
+
+    if (month < 1 || month > 12 || day < 1) {
+      return false;
+    }
+
+    const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    if (day > daysInMonth[month - 1]) {
+      return false;
+    }
+
+    const now = new Date();
+    if (year !== now.getFullYear()) {
+      return year < now.getFullYear();
+    }
+    if (month !== now.getMonth() + 1) {
+      return month < now.getMonth() + 1;
+    }
+    return day <= now.getDate();
+  },
 };
 
 export default function isIdentityCard(str, locale) {
