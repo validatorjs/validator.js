@@ -7084,6 +7084,36 @@ describe('Validators', () => {
           '336000842',
         ],
       },
+      {
+        locale: 'EG',
+        // All numbers below are synthetic, constructed for these tests.
+        valid: [
+          '29001010112345', // born 1990-01-01, Cairo (01)
+          '30002298812340', // born 2000-02-29 (leap year), outside Egypt (88)
+          '30503152100011', // born 2005-03-15, Giza (21)
+          '29912313599999', // born 1999-12-31, South Sinai (35)
+        ],
+        invalid: [
+          '19001010112345', // century digit must be 2 or 3
+          '49001010112345', // century digit must be 2 or 3
+          '29013010112345', // month 13
+          '29002300112345', // February 30
+          '20002290112345', // 1900 was not a leap year
+          '30102290112345', // 2001 was not a leap year
+          '39901010112345', // birth date in the future
+          '29001010512345', // governorate code 05 is not assigned
+          '29001012012345', // governorate code 20 is not assigned
+          '29001013012345', // governorate code 30 is not assigned
+          '29001019912345', // governorate code 99 is not assigned
+          '29001010012345', // governorate code 00 is not assigned
+          '2900101011234', // 13 digits
+          '290010101123456', // 15 digits
+          '2900101011234a', // not all digits
+          '290010101 2345', // spaces are not accepted
+          '٢٩٠٠١٠١٠١١٢٣٤٥', // Arabic-Indic digits are not accepted
+          '',
+        ],
+      },
     ];
 
     let allValid = [];
