@@ -546,6 +546,62 @@ describe('Validators', () => {
     });
   });
 
+  it('should reject protocol allowlist bypasses via scheme URLs with numeric paths (CVE-2026-144581)', () => {
+    test({
+      validator: 'isURL',
+      args: [{
+        require_tld: false,
+      }],
+      valid: [
+        'localhost:3000',
+        'example.com:8080',
+      ],
+      invalid: [
+        // eslint-disable-next-line no-script-url
+        'javascript:1/alert(1)',
+        // eslint-disable-next-line no-script-url
+        'javascript:80/alert(1)',
+        'data:123/abc',
+        // eslint-disable-next-line no-script-url
+        'vbscript:1/msgbox(1)',
+        'chrome-extension:1/page.html',
+      ],
+    });
+  });
+
+  it('should reject authority backslashes that bypass host whitelists (CVE-2026-144582)', () => {
+    test({
+      validator: 'isURL',
+      args: [{
+        host_whitelist: ['allowed.com'],
+        allow_protocol_relative_urls: true,
+      }],
+      valid: [
+        'http://allowed.com/',
+        'http://allowed.com/path\\with\\backslashes',
+      ],
+      invalid: [
+        'http://evil.com\\@allowed.com/',
+        '//evil.com\\@allowed.com/',
+      ],
+    });
+  });
+
+  it('should reject authority backslashes that bypass host blacklists (CVE-2026-144582)', () => {
+    test({
+      validator: 'isURL',
+      args: [{
+        host_blacklist: ['evil.com'],
+      }],
+      valid: [
+        'http://allowed.com/',
+      ],
+      invalid: [
+        'http://evil.com\\@allowed.com/',
+      ],
+    });
+  });
+
   it('should validate URLs with custom protocols', () => {
     test({
       validator: 'isURL',
