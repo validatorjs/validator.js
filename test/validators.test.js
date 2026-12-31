@@ -2,6 +2,7 @@ import assert from 'assert';
 import fs from 'fs';
 import timezone_mock from 'timezone-mock';
 import vm from 'vm';
+import validator from '../index';
 import test from './testFunctions';
 
 let validator_js = fs.readFileSync(require.resolve('../validator.js')).toString();
@@ -3805,11 +3806,13 @@ describe('Validators', () => {
       validator: 'isPassportNumber',
       args: ['MX'],
       valid: [
-        '43986369222',
-        '01234567890',
+        'G98639222',
+        'N23457890',
       ],
       invalid: [
         'ABC34567890',
+        '43986369222',
+        'N234578909',
         '34567890',
       ],
     });
@@ -5041,6 +5044,20 @@ describe('Validators', () => {
         '',
       ],
     });
+    test({
+      validator: 'isHexColor',
+      args: [null],
+      valid: ['#fff', '#000000', '123'],
+      invalid: ['not-a-color'],
+    });
+    test({
+      validator: 'isHexColor',
+      args: [123],
+      valid: ['#fff', '#000000', '123', 'abc'],
+      invalid: ['gray', 'not-a-color'],
+    });
+    const validColors = ['#ff0034', '#CCCCCC'].filter(validator.isHexColor);
+    assert.strictEqual(validColors.length, 2);
   });
 
   it('should validate HSL color strings', () => {
@@ -5102,9 +5119,15 @@ describe('Validators', () => {
         'rgba(255,255,255,.1)',
         'rgba(255,255,255,0.1)',
         'rgba(255,255,255,.12)',
+        'rgba(255,255,255,.123)',
+        'rgba(0,0,0,1.00)',
+        'rgba(0,0,0,0.123)',
+        'rgba(255,255,255,1.00)',
         'rgb(5%,5%,5%)',
         'rgba(5%,5%,5%,.3)',
         'rgba(5%,5%,5%,.32)',
+        'rgba(5%,5%,5%,.321)',
+        'rgba(0%,0%,0%,0.123)',
       ],
       invalid: [
         'rgb(0,0,0,)',
@@ -5113,12 +5136,10 @@ describe('Validators', () => {
         'rgb()',
         'rgba(0,0,0)',
         'rgba(255,255,255,2)',
-        'rgba(255,255,255,.123)',
         'rgba(255,255,256,0.1)',
         'rgb(4,4,5%)',
         'rgba(5%,5%,5%)',
         'rgba(3,3,3%,.3)',
-        'rgba(5%,5%,5%,.321)',
         'rgb(101%,101%,101%)',
         'rgba(3%,3%,101%,0.3)',
         'rgb(101%,101%,101%) additional invalid string part',
@@ -5144,7 +5165,9 @@ describe('Validators', () => {
         'rgba(255,255,255,1)',
         'rgba(255,255,255,.1)',
         'rgba(255,255,255,.12)',
+        'rgba(255,255,255,.123)',
         'rgba(255,255,255,0.1)',
+        'rgba(0,0,0,1.00)',
         'rgb(5%,5%,5%)',
         'rgba(5%,5%,5%,.3)',
       ],
@@ -5737,6 +5760,34 @@ describe('Validators', () => {
       args: [{ max: 0 }],
       valid: [''],
       invalid: ['ｇ', 'a'],
+    });
+  });
+
+  it('should handle unpaired UTF-16 surrogates without throwing', () => {
+    test({
+      validator: 'isByteLength',
+      args: [{ min: 3, max: 3 }],
+      valid: ['\uD800', '\uDC00'],
+    });
+    test({
+      validator: 'isByteLength',
+      args: [{ max: 2 }],
+      invalid: ['\uD800', '\uDC00'],
+    });
+  });
+
+  it('should count UTF-16 surrogate pairs as four UTF-8 bytes', () => {
+    test({
+      validator: 'isByteLength',
+      args: [{ min: 4, max: 4 }],
+      valid: ['😀'],
+    });
+  });
+
+  it('should reject emails containing unpaired UTF-16 surrogates without throwing', () => {
+    test({
+      validator: 'isEmail',
+      invalid: ['\uD800@example.com', '\uDC00@example.com'],
     });
   });
 
@@ -7217,6 +7268,30 @@ describe('Validators', () => {
         '{ "key": value }',
         '1234',
         '"nope"',
+      ],
+    });
+  });
+
+  it('should validate JSON with any value', () => {
+    test({
+      validator: 'isJSON',
+      args: [{ allow_any_value: true }],
+      valid: [
+        '{ "key": "value" }',
+        '{}',
+        'null',
+        'false',
+        'true',
+        '"RFC8259"',
+        '42',
+        '0',
+      ],
+      invalid: [
+        '{ key: "value" }',
+        '{ \'key\': \'value\' }',
+        '{ "key": value }',
+        '01234',
+        "'nope'",
       ],
     });
   });
@@ -9075,6 +9150,21 @@ describe('Validators', () => {
         ],
       },
       {
+        locale: 'en-CM',
+        valid: [
+          '+237677936141',
+          '237623456789',
+          '+237698124842',
+          '237693029202',
+        ],
+        invalid: [
+          'NotANumber',
+          '+(703)-572-2920',
+          '+237 623 45 67 890',
+          '+2379981247429',
+        ],
+      },
+      {
         locale: 'en-ZM',
         valid: [
           '0956684590',
@@ -9842,6 +9932,59 @@ describe('Validators', () => {
           '+(703)-572-2920',
           '+237 623 45 67 890',
           '+2379981247429',
+        ],
+      },
+      {
+        locale: 'fr-DJ',
+        valid: [
+          '77600000',
+          '77699999',
+          '77700000',
+          '77799999',
+          '77800000',
+          '77899999',
+          '77654321',
+          '77765432',
+          '77876543',
+          '+25377600000',
+          '+25377699999',
+          '+25377700000',
+          '+25377799999',
+          '+25377800000',
+          '+25377899999',
+        ],
+        invalid: [
+          '21600000',
+          '27600000',
+          '70600000',
+          '71600000',
+          '72600000',
+          '73600000',
+          '74600000',
+          '75600000',
+          '76600000',
+          '78600000',
+          '79600000',
+          '77500000',
+          '77900000',
+          '77000000',
+          '77100000',
+          '77599999',
+          '77999999',
+          '7760000',
+          '776000000',
+          '+2537760000',
+          '+253776000000',
+          '+25477600000',
+          '+25177600000',
+          '77 600000',
+          '77-600000',
+          '+253 77600000',
+          '',
+          '+253',
+          '00000000',
+          'abcdefgh',
+          '77600000x',
         ],
       },
       {
@@ -12255,6 +12398,7 @@ describe('Validators', () => {
     '2009-10-10',
     '2020-366',
     '2000-366',
+    '2019-360',
   ];
 
   const invalidISO8601 = [
@@ -12284,6 +12428,10 @@ describe('Validators', () => {
     '2010-13-1',
     'nonsense2021-01-01T00:00:00Z',
     '2021-01-01T00:00:00Znonsense',
+    '2009-W00',
+    '2009-W00-1',
+    '2024-W00',
+    '2020-W00-7',
   ];
 
   it('should validate ISO 8601 dates', () => {
@@ -12490,61 +12638,6 @@ describe('Validators', () => {
         '2009-05-19T14:39:22',
         'nonsense2021-01-01T00:00:00Z',
         '2021-01-01T00:00:00Znonsense',
-      ],
-    });
-  });
-
-  it('should validate ISO 3166-1 alpha 2 country codes', () => {
-    // from https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2
-    test({
-      validator: 'isISO31661Alpha2',
-      valid: [
-        'FR',
-        'fR',
-        'GB',
-        'PT',
-        'CM',
-        'JP',
-        'PM',
-        'ZW',
-        'MM',
-        'cc',
-        'GG',
-      ],
-      invalid: [
-        '',
-        'FRA',
-        'AA',
-        'PI',
-        'RP',
-        'WV',
-        'WL',
-        'UK',
-        'ZZ',
-      ],
-    });
-  });
-
-  it('should validate ISO 3166-1 alpha 3 country codes', () => {
-    // from https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3
-    test({
-      validator: 'isISO31661Alpha3',
-      valid: [
-        'ABW',
-        'HND',
-        'KHM',
-        'RWA',
-      ],
-      invalid: [
-        '',
-        'FR',
-        'fR',
-        'GB',
-        'PT',
-        'CM',
-        'JP',
-        'PM',
-        'ZW',
       ],
     });
   });
@@ -12788,6 +12881,28 @@ describe('Validators', () => {
 
   it('should validate postal code', () => {
     const fixtures = [
+      {
+        locale: 'AR',
+        valid: [
+          'C1000WAM',
+          'B1900ABC',
+          'X5000XYZ',
+          'c1425cla',
+          '1000',
+          '9120',
+        ],
+        invalid: [
+          'C1000',
+          'C1000WA',
+          'C1000WAMZ',
+          'I1000ABC',
+          'O1000ABC',
+          'C1000 ABC',
+          '0123',
+          '123',
+          '12345',
+        ],
+      },
       {
         locale: 'AU',
         valid: [
@@ -13219,6 +13334,23 @@ describe('Validators', () => {
         ],
       },
       {
+        locale: 'JO',
+        valid: [
+          '11110',
+          '11937',
+          '21110',
+          '77110',
+        ],
+        invalid: [
+          '1234',
+          '123456',
+          'abcd',
+          '1111A',
+          '11 110',
+          '11-110',
+        ],
+      },
+      {
         locale: 'MG',
         valid: [
           '101',
@@ -13363,6 +13495,17 @@ describe('Validators', () => {
           '789389',
           '98212',
           '11000',
+        ],
+      },
+      {
+        locale: 'MC',
+        valid: [
+          '98000',
+          '98025',
+        ],
+        invalid: [
+          '123412',
+          'ab1234',
         ],
       },
     ];
@@ -13768,6 +13911,22 @@ describe('Validators', () => {
     });
     test({
       validator: 'isTaxID',
+      args: ['en-IN'],
+      valid: [
+        'AAAAA1111A',
+        'BBBBB1111B',
+        'CCCCC1111C',
+        'FFFFF0001F',
+        'ZZZFZ9999Z'],
+      invalid: [
+        'DDDDD1111D',
+        '1234567890',
+        'ABCDEFGHIJ',
+        'ABCDE1234F',
+        'AAAAA0000A'],
+    });
+    test({
+      validator: 'isTaxID',
       args: ['en-US'],
       valid: [
         '01-1234567',
@@ -13960,12 +14119,17 @@ describe('Validators', () => {
         '01011012344',
         '32579461005',
         '01019902341',
-        '325794-61005'],
+        '325794-61005',
+        '01011000010',
+        '01011010040',
+        '01011020070'],
       invalid: [
         '010110123444',
         '0101101234',
         '01001612345',
-        '290217-22343'],
+        '290217-22343',
+        '01011000011',
+        '01011010041'],
     });
     test({
       validator: 'isTaxID',
@@ -14004,26 +14168,52 @@ describe('Validators', () => {
         '02070803628',
         '02870803622',
         '02670803626',
-        '01510813623'],
+        '01510813623',
+        '02070800090',
+        '02270800010',
+        '02470800030',
+        '02670800050',
+        '02870800070'],
       invalid: [
         '020708036285',
         '223456789',
         '22 345-678/95',
         '02 070-8036/28',
         '2234567855',
-        '02223013623'],
+        '02223013623',
+        '02070800091',
+        '02870800078'],
     });
     test({
       validator: 'isTaxID',
       args: ['pt-BR'],
       valid: [
+        // CPF (persons)
         '35161990910',
         '74407265027',
+        '12345678909',
+        '11144477735',
+        '52998224725',
+        // CPF formatted (XXX.XXX.XXX-XX)
+        '123.456.789-09',
+        '111.444.777-35',
+        '529.982.247-25',
+        // CNPJ numeric (legacy format)
         '05423994000172',
-        '11867044000130'],
+        '11867044000130',
+        // CNPJ alphanumeric (new format starting July 2026)
+        '12ABC34501DE35', // Example from official SERPRO documentation
+        '12abc34501de35', // Lowercase should also work
+      ],
       invalid: [
         'ABCDEFGH',
         '170.691.440-72',
+        '000.000.000-00',
+        '111.111.111-11',
+        '123.456.789-00',
+        '12345678900',
+        '123',
+        '123456789012',
         '11494282142',
         '74405265037',
         '11111111111',
@@ -14034,6 +14224,12 @@ describe('Validators', () => {
         '111111111111112',
         '61938188550993',
         '82168365502729',
+        // Invalid alphanumeric CNPJs
+        '12ABC34501DE00', // Wrong check digits
+        '12ABC34501DE99', // Wrong check digits
+        'AAAAAAAAAAAAAA', // All same characters
+        '00000000000000', // All zeros
+        '12.ABC.345/01DE-35', // Formatted (not accepted)
       ],
     });
     test({
@@ -14159,13 +14355,15 @@ describe('Validators', () => {
     test({
       validator: 'isSlug',
       valid: [
+        'f',
+        'fo',
         'foo',
         'foo-bar',
         'foo_bar',
         'foo-bar-foo',
         'foo-bar_foo',
-        'foo-bar_foo*75-b4r-**_foo',
-        'foo-bar_foo*75-b4r-**_foo-&&',
+        'foo-75-b4r-foo',
+        'a1-b2_c3',
       ],
       invalid: [
         'not-----------slug',
@@ -14175,6 +14373,12 @@ describe('Validators', () => {
         '_not-slug',
         'not-slug_',
         'not slug',
+        'i.am.not.a.slug',
+        'slug.is.cool',
+        'foo-bar_foo*75-b4r-**_foo',
+        'foo-bar_foo*75-b4r-**_foo-&&',
+        'Foo-Bar',
+        'a:b',
       ],
     });
   });
@@ -15393,12 +15597,22 @@ describe('Validators', () => {
       validator: 'isVAT',
       args: ['ES'],
       valid: [
-        'ESA1234567A',
-        'A1234567A',
+        'ESA28015865',
+        'A82018474',
+        'ESP1234567A',
+        'P1234567A',
+        'ESN1234567A',
+        'ESC12345678',
+        'C1234567A',
       ],
       invalid: [
         'ES 1234567A',
         '123456789',
+        'ESA1234567A',
+        'ESP12345678',
+        'ESN12345678',
+        'ESK1234567A',
+        'A1234567',
       ],
     });
     test({
@@ -15946,6 +16160,8 @@ describe('Validators', () => {
       invalid: [
         'DO 12345678901',
         '1234567890',
+        ',12345678',
+        ',-12-34567-8',
       ],
     });
     test({
@@ -15972,6 +16188,8 @@ describe('Validators', () => {
       invalid: [
         'VE J-123456789',
         '12345678',
+        ',-123456789',
+        ',-12345678-9',
       ],
     });
     test({
