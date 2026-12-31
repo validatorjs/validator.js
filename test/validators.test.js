@@ -10784,7 +10784,7 @@ describe('Validators', () => {
         ],
       },
       {
-        locale: 'fr-IC',
+        locale: 'fr-CI',
         valid: [
           '+2250101234567',
           '0101234567',
