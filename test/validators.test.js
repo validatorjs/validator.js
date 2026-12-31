@@ -1765,6 +1765,32 @@ describe('Validators', () => {
     });
   });
 
+  it('should validate Urdu alpha strings', () => {
+    test({
+      validator: 'isAlpha',
+      args: ['ur-PK'],
+      valid: [
+        'پاکستان',
+        'پڑھائی',
+        'ٹھنڈ',
+        'لڑکے',
+        'ماں',
+        'اُردُو',
+        'آئینہ',
+      ],
+      invalid: [
+        'اردو۱',
+        'اردو1',
+        '۱۲۳',
+        'abc',
+        'زبان،',
+        'دو لفظ',
+        'ُ',
+        '',
+      ],
+    });
+  });
+
   it('should validate farsi alpha strings', () => {
     test({
       validator: 'isAlpha',
@@ -2620,6 +2646,28 @@ describe('Validators', () => {
         ' अत ',
         'abc1',
         'abc',
+        '',
+      ],
+    });
+  });
+
+  it('should validate Urdu alphanumeric strings', () => {
+    test({
+      validator: 'isAlphanumeric',
+      args: ['ur-PK'],
+      valid: [
+        'اُردُو',
+        'سبق۱۲۳',
+        'سال2026',
+        '۰۱۲۳۴۵۶۷۸۹',
+        '123',
+      ],
+      invalid: [
+        'اردوabc',
+        'باب-۲',
+        '۳۔',
+        'دو لفظ',
+        'ُ',
         '',
       ],
     });
