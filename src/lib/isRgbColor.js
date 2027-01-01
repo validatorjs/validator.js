@@ -27,8 +27,9 @@ export default function isRgbColor(str, options) {
     if (!startsWithRgb.test(str)) {
       return false;
     }
-    // strip all whitespace
-    str = str.replace(/\s/g, '');
+    // Strip whitespace around the parentheses and commas only, so that
+    // whitespace inside a numeric value (e.g. 'rgb(2 55,0,0)') stays invalid.
+    str = str.trim().replace(/\s*([(),])\s*/g, '$1');
   }
 
   if (!includePercentValues) {
