@@ -4727,6 +4727,12 @@ describe('Validators', () => {
     });
     test({
       validator: 'isInt',
+      args: [{ max: '10.5' }],
+      valid: ['10'],
+      invalid: ['11'],
+    });
+    test({
+      validator: 'isInt',
       args: [{ max: Infinity }],
       valid: ['9007199254740993'],
       invalid: [],
