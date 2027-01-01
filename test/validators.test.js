@@ -4681,6 +4681,78 @@ describe('Validators', () => {
         '-9007199254740992',
       ],
     });
+    // Non-integer bounds keep their previous meaning.
+    test({
+      validator: 'isInt',
+      args: [{ min: 10.5 }],
+      valid: ['11'],
+      invalid: ['10'],
+    });
+    test({
+      validator: 'isInt',
+      args: [{ max: 10.5 }],
+      valid: ['10'],
+      invalid: ['11'],
+    });
+    test({
+      validator: 'isInt',
+      args: [{ lt: 10.5 }],
+      valid: ['10'],
+      invalid: ['11'],
+    });
+    test({
+      validator: 'isInt',
+      args: [{ gt: 10.5 }],
+      valid: ['11'],
+      invalid: ['10'],
+    });
+    // Bounds in exponent notation, as strings, and non-finite bounds.
+    test({
+      validator: 'isInt',
+      args: [{ max: 1e21 }],
+      valid: ['1000000000000000000000'],
+      invalid: ['1000000000000000000001'],
+    });
+    test({
+      validator: 'isInt',
+      args: [{ min: -1e21 }],
+      valid: ['-1000000000000000000000'],
+      invalid: ['-1000000000000000000001'],
+    });
+    test({
+      validator: 'isInt',
+      args: [{ max: '9007199254740993' }],
+      valid: ['9007199254740993'],
+      invalid: ['9007199254740994'],
+    });
+    test({
+      validator: 'isInt',
+      args: [{ max: Infinity }],
+      valid: ['9007199254740993'],
+      invalid: [],
+    });
+    test({
+      validator: 'isInt',
+      args: [{ min: -Infinity }],
+      valid: ['-9007199254740993'],
+      invalid: [],
+    });
+    test({
+      validator: 'isInt',
+      args: [{ max: NaN }],
+      valid: [],
+      invalid: ['5'],
+    });
+    // BigInt bounds, where the engine has them. Written without BigInt
+    // syntax so this file still parses on the oldest Node in CI.
+    if (typeof global.BigInt === 'function') {
+      test({
+        validator: 'isInt',
+        args: [{ max: global.BigInt('9007199254740993') }],
+        valid: ['9007199254740993'],
+        invalid: ['9007199254740994'],
+      });
+    }
   });
 
   it('should validate floats', () => {
