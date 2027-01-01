@@ -4743,6 +4743,12 @@ describe('Validators', () => {
       valid: [],
       invalid: ['5'],
     });
+    test({
+      validator: 'isInt',
+      args: [{ min: 0 }],
+      valid: ['-0', '0'],
+      invalid: ['-1'],
+    });
     // BigInt bounds, where the engine has them. Written without BigInt
     // syntax so this file still parses on the oldest Node in CI.
     if (typeof global.BigInt === 'function') {
