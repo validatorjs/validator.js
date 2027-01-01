@@ -38,6 +38,10 @@ function compareIntegers(a, b) {
 // so min/lt bounds round up and max/gt bounds round down.
 // Returns null for a NaN bound and the bound itself for +/-Infinity.
 function boundToIntegerString(bound, roundUp) {
+  // The pinned ESLint version predates BigInt, so its valid-typeof rule
+  // does not know 'bigint' yet. The check itself is safe on old engines,
+  // where typeof simply never returns it.
+  // eslint-disable-next-line valid-typeof
   if (typeof bound === 'bigint') {
     return String(bound);
   }
