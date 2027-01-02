@@ -25,5 +25,5 @@ export default function isUUID(str, version) {
     version = 'all';
   }
 
-  return version in uuid ? uuid[version].test(str) : false;
+  return Object.prototype.hasOwnProperty.call(uuid, version) ? uuid[version].test(str) : false;
 }
