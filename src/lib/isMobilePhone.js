@@ -13,6 +13,7 @@ const phones = {
   'ar-KW': /^(\+?965)([569]\d{7}|41\d{6})$/,
   'ar-LY': /^((\+?218)|0)?(9[1-6]\d{7}|[1-8]\d{7,9})$/,
   'ar-MA': /^(?:(?:\+|00)212|0)[5-7]\d{8}$/,
+  'ar-MR': /^((\+|00)?222)?([2-4][0-46-9]|7\d)\d{6}$/,
   'ar-OM': /^((\+|00)968)?([79][1-9])\d{6}$/,
   'ar-PS': /^(\+?970|0)5[6|9](\d{7})$/,
   'ar-SA': /^(!?(\+?966)|0)?5\d{8}$/,
@@ -176,6 +177,7 @@ phones['ga-IE'] = phones['en-IE'];
 phones['fr-CH'] = phones['de-CH'];
 phones['it-CH'] = phones['fr-CH'];
 phones['en-CM'] = phones['fr-CM'];
+phones['fr-MR'] = phones['ar-MR'];
 
 export default function isMobilePhone(str, locale, options) {
   assertString(str);
