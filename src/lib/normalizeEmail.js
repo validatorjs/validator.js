@@ -172,13 +172,13 @@ function dotsReplacer(match) {
 export default function normalizeEmail(email, options) {
   options = merge(options, default_normalize_email_options);
 
-  const raw_parts = email.split('@');
-  const domain = raw_parts.pop();
-  const user = raw_parts.join('@');
-  const parts = [user, domain];
+  // With no '@', substring clamps -1 to 0, leaving the entire input as the domain.
+  const at = email.lastIndexOf('@');
+  const user = email.substring(0, at);
+  const domain = email.substring(at + 1);
 
   // The domain is always lowercased, as it's case-insensitive per RFC 1035
-  parts[1] = parts[1].toLowerCase();
+  const parts = [user, domain.toLowerCase()];
 
   if (parts[1] === 'gmail.com' || parts[1] === 'googlemail.com') {
     // Address is GMail
