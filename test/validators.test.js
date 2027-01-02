@@ -4051,6 +4051,20 @@ describe('Validators', () => {
     });
   });
 
+  ['isDecimal', 'isFloat', 'isNumeric'].forEach((name) => {
+    it(`should use a decimal point for Indian locales in ${name}`, () => {
+      const locales = ['gu-IN', 'hi-IN', 'kn-IN', 'ml-IN', 'or-IN', 'pa-IN', 'ta-IN', 'te-IN'];
+      locales.forEach((locale) => {
+        test({
+          validator: name,
+          args: [{ locale }],
+          valid: ['12.5'],
+          invalid: ['12,5'],
+        });
+      });
+    });
+  });
+
   it('should validate decimal numbers', () => {
     test({
       validator: 'isDecimal',
