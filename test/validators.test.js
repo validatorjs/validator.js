@@ -22,6 +22,7 @@ describe('Validators', () => {
         'test123+ext@gmail.com',
         'some.name.midd.leNa.me.and.locality+extension@GoogleMail.com',
         '"foobar"@example.com',
+        '"foo@bar@baz"@example.com',
         '"  foo  m端ller "@example.com',
         '"foo\\@bar"@example.com',
         `${'a'.repeat(64)}@${'a'.repeat(63)}.com`,

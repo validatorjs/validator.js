@@ -302,6 +302,7 @@ describe('Sanitizers', () => {
       sanitizer: 'normalizeEmail',
       expect: {
         'test@me.com': 'test@me.com',
+        'EXAMPLE.COM': '@example.com',
         'some.name@gmail.com': 'somename@gmail.com',
         'some.name@googleMail.com': 'somename@gmail.com',
         'some.name+extension@gmail.com': 'somename@gmail.com',

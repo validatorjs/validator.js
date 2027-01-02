@@ -93,8 +93,9 @@ export default function isEmail(str, options) {
     return false;
   }
 
-  const parts = str.split('@');
-  const domain = parts.pop();
+  // A quoted local part can contain '@'.
+  const at = str.lastIndexOf('@');
+  const domain = str.substring(at + 1);
   const lower_domain = domain.toLowerCase();
 
   if (options.host_blacklist.length > 0 && checkHost(lower_domain, options.host_blacklist)) {
@@ -105,7 +106,7 @@ export default function isEmail(str, options) {
     return false;
   }
 
-  let user = parts.join('@');
+  let user = str.substring(0, at);
 
   if (options.domain_specific_validation && (lower_domain === 'gmail.com' || lower_domain === 'googlemail.com')) {
     /*
