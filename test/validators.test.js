@@ -6139,6 +6139,17 @@ describe('Validators', () => {
         'FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF',
       ],
     });
+    ['toString', 'constructor', 'valueOf', '__proto__'].forEach((version) => {
+      test({
+        validator: 'isUUID',
+        args: [version],
+        valid: [],
+        invalid: [
+          '00000000-0000-0000-0000-000000000000',
+          'A987FBC9-4BED-4078-8F07-9141BA07C9F3',
+        ],
+      });
+    });
   });
 
   it('should validate a string that is in another string or array', () => {
